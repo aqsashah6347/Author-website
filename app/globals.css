@@ -1,26 +1,157 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
+  --color-obsidian: #141210;
+  --color-obsidian-deep: #1a1714;
+  --color-cream: #f4f0eb;
+  --color-bone: #e6e2dc;
+  --color-taupe: #8c857b;
+  --color-bronze: #3d3732;
+  --color-crimson: #8a3324;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  --font-serif: var(--font-playfair);
+  --font-sans: var(--font-inter);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  --background: #141210;
+  --foreground: #e6e2dc;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  position: relative;
+}
+
+@keyframes bookFade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-bookFade {
+  animation: bookFade 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* slim bronze scrollbar for the bibliography list */
+.scrollbar-bronze {
+  scrollbar-width: thin;
+  scrollbar-color: #3d3732 transparent;
+}
+
+.scrollbar-bronze::-webkit-scrollbar {
+  width: 5px;
+}
+
+.scrollbar-bronze::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-bronze::-webkit-scrollbar-thumb {
+  background-color: #3d3732;
+  border-radius: 999px;
+}
+
+.scrollbar-bronze::-webkit-scrollbar-thumb:hover {
+  background-color: #8c857b;
+}
+
+/* soft fade top & bottom of the scrollable bibliography list */
+.list-fade-mask {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    black 28px,
+    black calc(100% - 28px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    black 28px,
+    black calc(100% - 28px),
+    transparent 100%
+  );
+}
+/* ---- skeleton loading shimmer ---- */
+@keyframes shimmer {
+  0% {
+    background-position: -400px 0;
+  }
+  100% {
+    background-position: 400px 0;
+  }
+}
+
+.skeleton {
+  background-color: rgba(61, 55, 50, 0.35);
+  background-image: linear-gradient(
+    90deg,
+    rgba(61, 55, 50, 0) 0%,
+    rgba(140, 133, 123, 0.28) 50%,
+    rgba(61, 55, 50, 0) 100%
+  );
+  background-repeat: no-repeat;
+  background-size: 400px 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+/* fade the real content in once it swaps out the page skeleton */
+@keyframes contentFade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-contentFade {
+  animation: contentFade 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ---- special spinner for the hero video/photo, since it loads slower than everything else ---- */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.video-loader-ring {
+  display: inline-block;
+  border-radius: 9999px;
+  border: 2px solid rgba(244, 240, 235, 0.18);
+  border-top-color: #f4f0eb;
+  animation: spin 850ms linear infinite;
+}
+
+.video-loader-overlay {
+  transition: opacity 380ms ease-out;
+}
+/* subtle film-grain texture for a velvet, luxurious surface */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  opacity: 0.035;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='250' height='250'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
