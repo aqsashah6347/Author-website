@@ -62,7 +62,7 @@ export default async function BlogPost({ params }) {
 
         <div className="mt-16 text-center">
           <Link
-            href="/#articles"
+            href="/articles"
             className="text-xs tracking-[0.2em] uppercase text-bone hover:text-cream transition-colors duration-300 border-b border-bronze pb-1"
           >
             ← Back to the Journal

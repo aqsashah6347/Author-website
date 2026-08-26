@@ -3,17 +3,17 @@
 import { useEffect, useState } from "react";
 import Navbar from "@/components/Navbar";
 import Landing from "@/components/Landing";
-import Books from "@/components/Books";
-import Articles from "@/components/Articles";
-import Posters from "@/components/Posters";
-import Reviews from "@/components/Reviews";
+import FeaturedBooks from "@/components/FeaturedBooks";
+import FeaturedBlogs from "@/components/FeaturedBlogs";
+import FeaturedPosters from "@/components/FeaturedPosters";
+import FeaturedReviews from "@/components/FeaturedReviews";
 import Footer from "@/components/Footer";
 import NavbarSkeleton from "@/components/skeletons/NavbarSkeleton";
 import LandingSkeleton from "@/components/skeletons/LandingSkeleton";
-import BooksSkeleton from "@/components/skeletons/BooksSkeleton";
-import ArticlesSkeleton from "@/components/skeletons/ArticlesSkeleton";
-import PostersSkeleton from "@/components/skeletons/PostersSkeleton";
-import ReviewsSkeleton from "@/components/skeletons/ReviewsSkeleton";
+import FeaturedBooksSkeleton from "@/components/skeletons/FeaturedBooksSkeleton";
+import FeaturedBlogsSkeleton from "@/components/skeletons/FeaturedBlogsSkeleton";
+import FeaturedPostersSkeleton from "@/components/skeletons/FeaturedPostersSkeleton";
+import FeaturedReviewsSkeleton from "@/components/skeletons/FeaturedReviewsSkeleton";
 import FooterSkeleton from "@/components/skeletons/FooterSkeleton";
 
 // keep the skeleton on screen for at least this long so it doesn't just flash
@@ -50,10 +50,10 @@ export default function Home() {
       <main>
         <NavbarSkeleton />
         <LandingSkeleton />
-        <BooksSkeleton />
-        <ArticlesSkeleton />
-        <PostersSkeleton />
-        <ReviewsSkeleton />
+        <FeaturedBooksSkeleton />
+        <FeaturedBlogsSkeleton />
+        <FeaturedPostersSkeleton />
+        <FeaturedReviewsSkeleton />
         <FooterSkeleton />
       </main>
     );
@@ -64,10 +64,10 @@ export default function Home() {
       <Navbar />
       <main className="animate-contentFade">
         <Landing />
-        <Books />
-        <Articles />
-        <Posters />
-        <Reviews />
+        <FeaturedBooks />
+        <FeaturedBlogs />
+        <FeaturedPosters />
+        <FeaturedReviews />
         <Footer />
       </main>
     </>

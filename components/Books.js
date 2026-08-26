@@ -1,188 +1,411 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { books } from "@/data/books";
+import BookCard from "@/components/BookCard";
 
-const META_FIELDS = [
-  { key: "editor", label: "Editor" },
-  { key: "releaseDate", label: "Release Date" },
-  { key: "format", label: "Format" },
-  { key: "features", label: "Features" },
-  { key: "genre", label: "Genre" },
-  { key: "isbn", label: "ISBN" },
+const SORT_OPTIONS = [
+  { value: "featured", label: "Featured" },
+  { value: "price-asc", label: "Price: Low to High" },
+  { value: "price-desc", label: "Price: High to Low" },
+  { value: "title", label: "Title: A–Z" },
 ];
 
+const PRICE_RANGES = [
+  { label: "All Prices", min: null, max: null },
+  { label: "Under $10", min: 0, max: 10 },
+  { label: "$10 – $25", min: 10, max: 25 },
+  { label: "$25 – $50", min: 25, max: 50 },
+  { label: "$50+", min: 50, max: null },
+];
+
+function sortBooks(list, sort) {
+  const sorted = [...list];
+
+  switch (sort) {
+    case "price-asc":
+      return sorted.sort((a, b) => (a.price ?? 0) - (b.price ?? 0));
+
+    case "price-desc":
+      return sorted.sort((a, b) => (b.price ?? 0) - (a.price ?? 0));
+
+    case "title":
+      return sorted.sort((a, b) =>
+        (a.title ?? "").localeCompare(b.title ?? "")
+      );
+
+    default:
+      return sorted;
+  }
+}
+
 export default function Books() {
-  const [selectedIndex, setSelectedIndex] = useState(0);
-  const book = books[selectedIndex];
+  const [search, setSearch] = useState("");
+  const [selectedGenres, setSelectedGenres] = useState([]);
+  const [selectedPriceRange, setSelectedPriceRange] = useState(0);
+  const [sort, setSort] = useState("featured");
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
+  const genres = useMemo(() => {
+    return [...new Set(books.map((book) => book.genre).filter(Boolean))];
+  }, []);
+
+  const displayedBooks = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    const priceRange = PRICE_RANGES[selectedPriceRange];
+
+    const filtered = books.filter((book) => {
+      const searchableText = [
+        book.title,
+        book.author,
+        book.genre,
+        book.description,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+
+      const matchesSearch =
+        !query || searchableText.includes(query);
+
+      const matchesGenre =
+        selectedGenres.length === 0 ||
+        selectedGenres.includes(book.genre);
+
+      const price = book.price ?? 0;
+
+      const matchesPrice =
+        (priceRange.min === null || price >= priceRange.min) &&
+        (priceRange.max === null || price < priceRange.max);
+
+      return matchesSearch && matchesGenre && matchesPrice;
+    });
+
+    return sortBooks(filtered, sort);
+  }, [search, selectedGenres, selectedPriceRange, sort]);
+
+  const toggleGenre = (genre) => {
+    setSelectedGenres((current) =>
+      current.includes(genre)
+        ? current.filter((item) => item !== genre)
+        : [...current, genre]
+    );
+  };
+
+  const clearFilters = () => {
+    setSearch("");
+    setSelectedGenres([]);
+    setSelectedPriceRange(0);
+    setSort("featured");
+  };
+
+  const hasActiveFilters =
+    search ||
+    selectedGenres.length > 0 ||
+    selectedPriceRange !== 0;
+
+  const Filters = () => (
+    <div>
+      <div className="flex items-center justify-between pb-5 border-b border-bronze/40">
+        <h2 className="font-serif text-xl text-cream">Filters</h2>
+
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={clearFilters}
+            className="text-[9px] tracking-[0.18em] uppercase text-taupe hover:text-cream transition-colors"
+          >
+            Clear All
+          </button>
+        )}
+      </div>
+
+      {/* Genre */}
+      <div className="py-6 border-b border-bronze/30">
+        <h3 className="text-[10px] tracking-[0.25em] uppercase text-cream mb-4">
+          Genre
+        </h3>
+
+        <div className="space-y-3">
+          {genres.map((genre) => {
+            const isChecked = selectedGenres.includes(genre);
+
+            return (
+              <label
+                key={genre}
+                className="flex items-center gap-3 cursor-pointer group"
+              >
+                <input
+                  type="checkbox"
+                  checked={isChecked}
+                  onChange={() => toggleGenre(genre)}
+                  className="sr-only"
+                />
+
+                <span
+                  className={`flex items-center justify-center w-4 h-4 border transition-colors ${
+                    isChecked
+                      ? "bg-cream border-cream"
+                      : "border-bronze/60 group-hover:border-cream/70"
+                  }`}
+                >
+                  {isChecked && (
+                    <span className="text-[10px] text-obsidian">✓</span>
+                  )}
+                </span>
+
+                <span
+                  className={`text-xs transition-colors ${
+                    isChecked
+                      ? "text-cream"
+                      : "text-taupe group-hover:text-bone"
+                  }`}
+                >
+                  {genre}
+                </span>
+              </label>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Price */}
+      <div className="py-6 border-b border-bronze/30">
+        <h3 className="text-[10px] tracking-[0.25em] uppercase text-cream mb-4">
+          Price
+        </h3>
+
+        <div className="space-y-3">
+          {PRICE_RANGES.map((range, index) => {
+            const isSelected = selectedPriceRange === index;
+
+            return (
+              <label
+                key={range.label}
+                className="flex items-center gap-3 cursor-pointer group"
+              >
+                <input
+                  type="radio"
+                  name="price-range"
+                  checked={isSelected}
+                  onChange={() => setSelectedPriceRange(index)}
+                  className="sr-only"
+                />
+
+                <span
+                  className={`flex items-center justify-center w-4 h-4 rounded-full border transition-colors ${
+                    isSelected
+                      ? "border-cream"
+                      : "border-bronze/60 group-hover:border-cream/70"
+                  }`}
+                >
+                  {isSelected && (
+                    <span className="w-2 h-2 rounded-full bg-cream" />
+                  )}
+                </span>
+
+                <span
+                  className={`text-xs transition-colors ${
+                    isSelected
+                      ? "text-cream"
+                      : "text-taupe group-hover:text-bone"
+                  }`}
+                >
+                  {range.label}
+                </span>
+              </label>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
 
   return (
-    <section
-      id="books"
-      className="relative w-full bg-obsidian py-24 md:py-32 px-6 overflow-hidden"
-    >
-      {/* ambient glow, matches Landing's radial treatment */}
+    <main className="relative min-h-screen w-full bg-obsidian overflow-hidden">
+      {/* Background glow */}
       <div
         className="pointer-events-none absolute inset-0 z-0"
         style={{
           background:
-            "radial-gradient(50% 45% at 50% 0%, rgba(61,55,50,0.25) 0%, rgba(20,18,16,0) 70%)",
+            "radial-gradient(55% 25% at 50% 0%, rgba(61,55,50,0.22) 0%, rgba(20,18,16,0) 70%)",
         }}
       />
 
-      <div className="relative z-10 w-full max-w-[1200px] mx-auto">
-        {/* section header */}
-        <div className="flex items-end justify-between flex-wrap gap-4 mb-14 md:mb-20">
-          <div>
-            <span className="block text-xs tracking-[0.35em] uppercase text-taupe mb-4">
-              ⚜ Library ⚜
+      {/* Reduced top padding so content sits closer to navbar */}
+      <div className="relative z-10 max-w-[1400px] mx-auto px-6 pt-6 pb-24 md:pt-8 md:pb-32">
+
+        {/* SHOP HEADER + SEARCH */}
+        <header className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-10">
+          <h1 className="font-serif text-3xl md:text-4xl text-cream tracking-wide shrink-0">
+            Shop
+          </h1>
+
+          {/* Search on the right */}
+          <div className="relative w-full md:max-w-[500px]">
+            <span className="absolute left-5 top-1/2 -translate-y-1/2 text-taupe">
+              ⌕
             </span>
-            <h2 className="font-serif italic text-3xl md:text-5xl text-cream leading-tight">
-              The Collected Works
-            </h2>
+
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search books, authors, or genres..."
+              className="w-full bg-black/20 border border-bronze/50 pl-12 pr-16 py-3.5 text-sm text-cream placeholder:text-taupe/60 outline-none focus:border-cream/70 transition-colors"
+              aria-label="Search books"
+            />
+
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                className="absolute right-5 top-1/2 -translate-y-1/2 text-[9px] tracking-[0.15em] uppercase text-taupe hover:text-cream transition-colors"
+              >
+                Clear
+              </button>
+            )}
           </div>
-          <span className="text-[11px] tracking-[0.3em] uppercase text-taupe">
-            {String(selectedIndex + 1).padStart(2, "0")} /{" "}
-            {String(books.length).padStart(2, "0")}
-          </span>
+        </header>
+
+        {/* MOBILE FILTER BUTTON */}
+        <div className="lg:hidden flex items-center justify-between gap-4 mb-6">
+          <button
+            type="button"
+            onClick={() => setMobileFiltersOpen(!mobileFiltersOpen)}
+            className="flex items-center gap-3 px-5 py-3 border border-bronze/60 text-[10px] tracking-[0.2em] uppercase text-cream"
+          >
+            ☰ Filters
+
+            {(selectedGenres.length > 0 ||
+              selectedPriceRange !== 0) && (
+              <span className="flex items-center justify-center w-4 h-4 rounded-full bg-crimson text-[8px] text-cream">
+                {selectedGenres.length +
+                  (selectedPriceRange !== 0 ? 1 : 0)}
+              </span>
+            )}
+          </button>
+
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+            className="bg-obsidian border border-bronze/50 px-3 py-3 text-xs text-bone outline-none"
+          >
+            {SORT_OPTIONS.map((option) => (
+              <option
+                key={option.value}
+                value={option.value}
+                className="bg-obsidian"
+              >
+                {option.label}
+              </option>
+            ))}
+          </select>
         </div>
 
-        <div className="grid lg:grid-cols-[1fr_340px] gap-12 lg:gap-16 items-start">
-          {/* ------- detail panel ------- */}
-          <div
-            key={book.slug}
-            className="animate-bookFade grid sm:grid-cols-[240px_1fr] gap-8 md:gap-12"
-          >
-            {/* cover */}
-            <div className="mx-auto sm:mx-0 w-[200px] sm:w-full">
-              <div
-                className="relative aspect-[2/3] rounded-[2px] ring-1 ring-bronze/50 overflow-hidden"
-                style={{
-                  background: book.cover,
-                  boxShadow: "0 24px 48px rgba(0,0,0,0.5)",
-                }}
-              >
-                <div className="absolute inset-[10px] border border-cream/25" />
-                <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-                  <span className="font-serif italic text-cream text-xl leading-snug">
-                    {book.title}
-                  </span>
-                  <span className="mt-3 text-[9px] tracking-[0.3em] uppercase text-cream/70">
-                    {book.author}
-                  </span>
-                </div>
-              </div>
-              <p className="mt-3 text-center sm:text-left text-[10px] tracking-[0.2em] uppercase text-taupe">
-                Cover Illustration
+        {/* MOBILE FILTERS */}
+        {mobileFiltersOpen && (
+          <div className="lg:hidden mb-8 p-5 border border-bronze/40 bg-black/10">
+            <Filters />
+          </div>
+        )}
+
+        {/* STORE LAYOUT */}
+        <div className="grid lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[270px_minmax(0,1fr)] gap-10 lg:gap-14">
+
+          {/* DESKTOP SIDEBAR */}
+          <aside className="hidden lg:block">
+            <div className="sticky top-28">
+              <Filters />
+            </div>
+          </aside>
+
+          {/* BOOK GRID */}
+          <section className="min-w-0">
+            <div className="flex items-center justify-between gap-4 pb-6 mb-8 border-b border-bronze/40">
+              <p className="text-[10px] tracking-[0.2em] uppercase text-taupe">
+                Showing {displayedBooks.length} of {books.length} books
               </p>
+
+              <div className="hidden lg:flex items-center gap-3">
+                <span className="text-[10px] tracking-[0.18em] uppercase text-taupe">
+                  Sort by
+                </span>
+
+                <select
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value)}
+                  className="bg-transparent border-b border-bronze/50 px-2 py-2 text-xs text-bone outline-none focus:border-cream/60 cursor-pointer"
+                >
+                  {SORT_OPTIONS.map((option) => (
+                    <option
+                      key={option.value}
+                      value={option.value}
+                      className="bg-obsidian text-bone"
+                    >
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
-            {/* info */}
-            <div>
-              <span className="text-[11px] tracking-[0.3em] uppercase text-taupe">
-                {book.genre}
-              </span>
-              <h3 className="mt-2 font-serif text-3xl md:text-4xl text-cream leading-tight">
-                {book.title}
-              </h3>
-              <p className="mt-2 text-xs tracking-[0.2em] uppercase text-taupe">
-                By {book.author}
-              </p>
+            {/* ACTIVE FILTERS */}
+            {(selectedGenres.length > 0 ||
+              selectedPriceRange !== 0) && (
+              <div className="flex flex-wrap gap-2 mb-7">
+                {selectedGenres.map((genre) => (
+                  <button
+                    key={genre}
+                    type="button"
+                    onClick={() => toggleGenre(genre)}
+                    className="px-3 py-1.5 text-[9px] tracking-[0.12em] uppercase border border-bronze/50 text-bone hover:border-cream transition-colors"
+                  >
+                    {genre} ×
+                  </button>
+                ))}
 
-              <p className="mt-6 text-sm md:text-[15px] leading-relaxed text-bone/80 max-w-[52ch]">
-                {book.description}
-              </p>
+                {selectedPriceRange !== 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedPriceRange(0)}
+                    className="px-3 py-1.5 text-[9px] tracking-[0.12em] uppercase border border-bronze/50 text-bone hover:border-cream transition-colors"
+                  >
+                    {PRICE_RANGES[selectedPriceRange].label} ×
+                  </button>
+                )}
+              </div>
+            )}
 
-              {/* meta grid */}
-              <div className="mt-8 grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-5 border-t border-bronze/40 pt-6">
-                {META_FIELDS.map((field) => (
-                  <div key={field.key}>
-                    <span className="block text-[10px] tracking-[0.2em] uppercase text-taupe">
-                      {field.label}
-                    </span>
-                    <span className="block mt-1 text-sm text-bone">
-                      {book[field.key]}
-                    </span>
-                  </div>
+            {/* PRODUCTS */}
+            {displayedBooks.length > 0 ? (
+              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-x-5 sm:gap-x-7 gap-y-10 md:gap-y-14">
+                {displayedBooks.map((book) => (
+                  <BookCard key={book.slug} book={book} />
                 ))}
               </div>
+            ) : (
+              <div className="border border-bronze/40 py-24 px-6 text-center">
+                <p className="font-serif italic text-3xl text-cream">
+                  No books found.
+                </p>
 
-              {/* reviewer */}
-              <div className="mt-8 pt-6 border-t border-bronze/40 flex items-start gap-4">
-                <span className="flex items-center justify-center w-9 h-9 shrink-0 rounded-full border border-bronze/60 font-serif italic text-cream text-sm">
-                  {book.reviewer.charAt(0)}
-                </span>
-                <div>
-                  <p className="text-sm italic text-bone/90 leading-relaxed">
-                    &ldquo;{book.quote}&rdquo;
-                  </p>
-                  <p className="mt-2 text-[11px] tracking-[0.15em] uppercase text-taupe">
-                    {book.reviewer} — {book.reviewerTitle}
-                  </p>
-                </div>
+                <p className="mt-3 text-sm text-bone/60">
+                  We couldn't find anything matching your selection.
+                </p>
+
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="mt-7 px-6 py-3 border border-bronze/60 text-[10px] tracking-[0.2em] uppercase text-cream hover:bg-cream hover:text-obsidian transition-all"
+                >
+                  Clear All Filters
+                </button>
               </div>
-            </div>
-          </div>
-
-          {/* ------- bibliography list ------- */}
-          <div className="lg:sticky lg:top-28">
-            <span className="block text-[11px] tracking-[0.3em] uppercase text-taupe mb-4">
-              Full Bibliography
-            </span>
-            <div
-              className="scrollbar-bronze list-fade-mask flex flex-col gap-1 max-h-[420px] sm:max-h-[560px] overflow-y-auto pr-3 -mr-3"
-              role="listbox"
-              aria-label="Select a book"
-            >
-              {books.map((item, index) => {
-                const isSelected = index === selectedIndex;
-                return (
-                  <button
-                    key={item.slug}
-                    type="button"
-                    role="option"
-                    aria-selected={isSelected}
-                    onClick={() => setSelectedIndex(index)}
-                    className={`group flex items-center gap-4 w-full text-left px-3 py-3 border-l-2 transition-all duration-300 ${
-                      isSelected
-                        ? "border-cream bg-bronze/20"
-                        : "border-transparent hover:border-bronze hover:bg-bronze/10"
-                    }`}
-                  >
-                    <span
-                      className={`shrink-0 w-9 h-12 rounded-[1px] ring-1 transition-all duration-300 ${
-                        isSelected
-                          ? "ring-cream/70"
-                          : "ring-bronze/50 group-hover:ring-taupe"
-                      }`}
-                      style={{ background: item.cover }}
-                    />
-                    <span className="min-w-0">
-                      <span
-                        className={`block font-serif text-sm leading-snug truncate transition-colors duration-300 ${
-                          isSelected
-                            ? "text-cream"
-                            : "text-bone/80 group-hover:text-cream"
-                        }`}
-                      >
-                        {item.title}
-                      </span>
-                      <span className="block mt-0.5 text-[10px] tracking-[0.15em] uppercase text-taupe truncate">
-                        {item.genre}
-                      </span>
-                    </span>
-                    {isSelected && (
-                      <span className="ml-auto shrink-0 text-[9px] tracking-[0.25em] uppercase text-cream/80 hidden md:block">
-                        Selected
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+            )}
+          </section>
         </div>
       </div>
-    </section>
+    </main>
   );
 }

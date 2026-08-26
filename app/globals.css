@@ -14,6 +14,7 @@
 
   --font-serif: var(--font-playfair);
   --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains);
 }
 
 :root {
@@ -32,11 +33,13 @@ body {
   position: relative;
 }
 
+/* ---- Animations ---- */
 @keyframes bookFade {
   from {
     opacity: 0;
     transform: translateY(8px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -47,7 +50,7 @@ body {
   animation: bookFade 480ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* slim bronze scrollbar for the bibliography list */
+/* ---- Scrollbar ---- */
 .scrollbar-bronze {
   scrollbar-width: thin;
   scrollbar-color: #3d3732 transparent;
@@ -70,7 +73,7 @@ body {
   background-color: #8c857b;
 }
 
-/* soft fade top & bottom of the scrollable bibliography list */
+/* ---- Bibliography fade mask ---- */
 .list-fade-mask {
   -webkit-mask-image: linear-gradient(
     to bottom,
@@ -87,11 +90,13 @@ body {
     transparent 100%
   );
 }
-/* ---- skeleton loading shimmer ---- */
+
+/* ---- Skeleton loading shimmer ---- */
 @keyframes shimmer {
   0% {
     background-position: -400px 0;
   }
+
   100% {
     background-position: 400px 0;
   }
@@ -110,12 +115,13 @@ body {
   animation: shimmer 1.6s ease-in-out infinite;
 }
 
-/* fade the real content in once it swaps out the page skeleton */
+/* ---- Content fade-in ---- */
 @keyframes contentFade {
   from {
     opacity: 0;
     transform: translateY(4px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -126,7 +132,7 @@ body {
   animation: contentFade 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* ---- special spinner for the hero video/photo, since it loads slower than everything else ---- */
+/* ---- Hero loader spinner ---- */
 @keyframes spin {
   to {
     transform: rotate(360deg);
@@ -144,7 +150,8 @@ body {
 .video-loader-overlay {
   transition: opacity 380ms ease-out;
 }
-/* subtle film-grain texture for a velvet, luxurious surface */
+
+/* ---- Subtle film-grain texture ---- */
 body::before {
   content: "";
   position: fixed;
@@ -154,4 +161,322 @@ body::before {
   opacity: 0.035;
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='250' height='250'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ==========================================
+   LANDING PAGE VIDEO BACKGROUND
+   ========================================== */
+
+.landing-background-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Dark overlay so text remains readable */
+.landing-video-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(10, 10, 10, 0.45);
+}
+
+/* ---- Liquid glass hero panels ---- */
+.liquidGlass-wrapper {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  color: black;
+  border-radius: 0;
+  box-shadow:
+    0 6px 6px rgba(0, 0, 0, 0.2),
+    0 0 20px rgba(0, 0, 0, 0.1);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 2.2);
+}
+
+.liquidGlass-effect {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: 0;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  filter: url(#glass-distortion);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.liquidGlass-tint {
+  z-index: 1;
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+  background: rgba(244, 240, 235, 0.12);
+}
+
+.liquidGlass-shine {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: 0;
+  overflow: hidden;
+  box-shadow:
+    inset 2px 2px 1px 0 rgba(255, 255, 255, 0.35),
+    inset -1px -1px 1px 1px rgba(255, 255, 255, 0.25);
+}
+
+.liquidGlass-text {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+}
+
+/* ==========================================
+   PORTFOLIO HERO
+   ========================================== */
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4.5rem;
+}
+
+@media (min-width: 1024px) {
+  .hero-grid {
+    grid-template-columns: 7fr 5fr;
+    gap: 3rem;
+    align-items: center;
+  }
+}
+
+.hero-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--color-taupe);
+  margin-bottom: 1.75rem;
+}
+
+.hero-kicker::before {
+  content: "";
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 999px;
+  background: var(--color-crimson);
+  flex-shrink: 0;
+}
+
+.hero-name {
+  font-family: var(--font-serif), serif;
+  font-weight: 800;
+  font-style: normal;
+  font-size: clamp(3.2rem, 7vw, 7.2rem);
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+  color: var(--color-cream);
+  max-width: 13ch;
+  margin: 0 0 1.75rem;
+}
+
+.hero-tagline {
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: var(--color-bone);
+  max-width: 46ch;
+  margin-bottom: 2.5rem;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.hero-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.9rem 1.8rem;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-radius: 2px;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.hero-btn-primary {
+  background: var(--color-cream);
+  color: var(--color-obsidian);
+}
+
+.hero-btn-primary:hover {
+  transform: translateY(-2px);
+}
+
+.hero-btn-ghost {
+  border: 1px solid rgba(244, 240, 235, 0.32);
+  color: var(--color-cream);
+}
+
+.hero-btn-ghost:hover {
+  border-color: var(--color-cream);
+  transform: translateY(-2px);
+}
+
+/* ---- Portrait ---- */
+
+.hero-right {
+  display: flex;
+  justify-content: center;
+}
+
+.hero-portrait-frame {
+  position: relative;
+  width: min(100%, 380px);
+}
+
+@media (min-width: 1024px) {
+  .hero-portrait-frame {
+    /* Moved slightly lower for better balance */
+    margin-top: 1rem;
+    margin-left: auto;
+  }
+}
+
+.hero-portrait-panel {
+  aspect-ratio: 4 / 5;
+  width: 100%;
+}
+
+.hero-portrait-panel .liquidGlass-text {
+  height: 100%;
+}
+
+.hero-portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: grayscale(12%);
+}
+
+.hero-portrait-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+  font-size: 0.75rem;
+  color: var(--color-taupe);
+  background: rgba(244, 240, 235, 0.05);
+}
+
+/* Rotated caption along portrait edge */
+.hero-portrait-caption {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: -1.85rem;
+  transform: translateY(-50%) rotate(-90deg);
+  transform-origin: center;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--color-taupe);
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .hero-portrait-caption {
+    display: block;
+  }
+}
+
+/* ---- Status card styles ---- */
+/* These can stay even though the card has been removed,
+   in case you want to reuse the component later. */
+
+.hero-status-card {
+  position: relative;
+  margin: -3rem 1.5rem 0 -1rem;
+  max-width: 300px;
+  padding: 1.5rem 1.6rem;
+}
+
+@media (max-width: 1023px) {
+  .hero-status-card {
+    margin: -2.25rem auto 0;
+  }
+}
+
+.glassbox-status {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.glassbox-status-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.glassbox-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--color-taupe);
+  flex-shrink: 0;
+}
+
+.glassbox-dot.is-active {
+  background: #7fae83;
+  box-shadow: 0 0 0 3px rgba(127, 174, 131, 0.18);
+}
+
+.glassbox-status-label {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-cream);
+}
+
+.glassbox-title {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--color-cream);
+  line-height: 1.45;
+}
+
+.glassbox-desc {
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--color-bone);
 }
