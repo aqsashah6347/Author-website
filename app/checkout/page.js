@@ -5,6 +5,7 @@ import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useCart } from "@/context/CartContext";
+import { useAuth } from "@/context/AuthContext";
 
 const EMPTY_FORM = {
   fullName: "",
@@ -42,6 +43,7 @@ function validateForm(form) {
 
 export default function CheckoutPage() {
   const { items, subtotal, clearCart } = useCart();
+  const { user, openMenu } = useAuth();
   const [form, setForm] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState({});
   const [orderNumber, setOrderNumber] = useState(null);
@@ -95,6 +97,36 @@ export default function CheckoutPage() {
             >
               Back to the Library
             </Link>
+          </div>
+        </main>
+        <Footer />
+      </>
+    );
+  }
+
+  if (!user) {
+    return (
+      <>
+        <Navbar />
+        <main className="pt-32 pb-24 px-6 min-h-[70vh] flex items-center">
+          <div className="max-w-[560px] mx-auto text-center">
+            <span className="block text-xs tracking-[0.35em] uppercase text-taupe mb-4">
+              ⚜ Account Required ⚜
+            </span>
+            <h1 className="font-serif italic text-3xl md:text-4xl text-cream mb-4">
+              Sign In to Check Out
+            </h1>
+            <p className="text-sm text-bone/70 mb-8">
+              Create an account or log in to complete your order and keep
+              track of it afterwards.
+            </p>
+            <button
+              type="button"
+              onClick={openMenu}
+              className="inline-flex px-6 py-3 text-xs tracking-[0.2em] uppercase bg-crimson text-cream rounded-full hover:bg-crimson/85 transition-colors duration-300"
+            >
+              Log In / Sign Up
+            </button>
           </div>
         </main>
         <Footer />
@@ -200,20 +232,20 @@ export default function CheckoutPage() {
 
               <fieldset className="flex flex-col gap-4">
                 <legend className="text-[11px] tracking-[0.3em] uppercase text-taupe mb-2">
-                  Payment
+                  Payment Details
                 </legend>
                 <Field label="Card Number" error={errors.cardNumber}>
                   <input
                     type="text"
                     inputMode="numeric"
-                    placeholder="4242 4242 4242 4242"
+                    placeholder="1234 5678 9012 3456"
                     value={form.cardNumber}
                     onChange={handleChange("cardNumber")}
                     className={inputClass(errors.cardNumber)}
                   />
                 </Field>
-                <div className="grid grid-cols-2 gap-4">
-                  <Field label="Expiry (MM/YY)" error={errors.cardExpiry}>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <Field label="Expiry" error={errors.cardExpiry}>
                     <input
                       type="text"
                       placeholder="MM/YY"
@@ -226,64 +258,53 @@ export default function CheckoutPage() {
                     <input
                       type="text"
                       inputMode="numeric"
+                      placeholder="123"
                       value={form.cardCvc}
                       onChange={handleChange("cardCvc")}
                       className={inputClass(errors.cardCvc)}
                     />
                   </Field>
                 </div>
-                <p className="text-[11px] text-taupe leading-relaxed">
-                  This is a demo checkout — no real payment is processed.
-                </p>
               </fieldset>
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="mt-2 px-6 py-3.5 text-xs tracking-[0.2em] uppercase bg-crimson text-cream rounded-full hover:bg-crimson/85 transition-colors duration-300 disabled:opacity-60 disabled:cursor-not-allowed"
+                className="self-start inline-flex px-6 py-3 text-xs tracking-[0.2em] uppercase bg-crimson text-cream rounded-full hover:bg-crimson/85 disabled:opacity-60 disabled:cursor-not-allowed transition-colors duration-300"
               >
-                {submitting
-                  ? "Placing Order…"
-                  : `Place Order — $${total.toFixed(2)}`}
+                {submitting ? "Placing Order..." : "Place Order"}
               </button>
             </form>
 
-            {/* ------- order summary ------- */}
-            <div className="lg:sticky lg:top-28 h-fit border border-bronze/40 rounded-[2px] p-6">
-              <span className="block text-[11px] tracking-[0.3em] uppercase text-taupe mb-5">
+            {/* ------- summary ------- */}
+            <div className="rounded-2xl border border-bronze/50 bg-obsidian-deep/40 p-6 h-fit">
+              <h2 className="text-[11px] tracking-[0.3em] uppercase text-taupe mb-5">
                 Order Summary
-              </span>
-              <ul className="flex flex-col gap-4 mb-6">
+              </h2>
+              <ul className="flex flex-col gap-3 mb-5">
                 {items.map((item) => (
-                  <li key={item.slug} className="flex items-center gap-3">
-                    <div
-                      className="shrink-0 w-10 h-14 rounded-[1px] ring-1 ring-bronze/50"
-                      style={{ background: item.cover }}
-                    />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm text-bone truncate">
-                        {item.title}
-                      </p>
-                      <p className="text-[11px] text-taupe">
-                        Qty {item.quantity}
-                      </p>
-                    </div>
-                    <span className="text-sm text-cream">
-                      ${(item.price * item.quantity).toFixed(2)}
+                  <li
+                    key={item.slug}
+                    className="flex justify-between text-sm text-bone/85"
+                  >
+                    <span>
+                      {item.title}{" "}
+                      <span className="text-taupe">×{item.quantity}</span>
                     </span>
+                    <span>${(item.price * item.quantity).toFixed(2)}</span>
                   </li>
                 ))}
               </ul>
-              <div className="border-t border-bronze/40 pt-4 flex flex-col gap-2">
-                <div className="flex items-center justify-between text-sm text-bone/80">
+              <div className="flex flex-col gap-2 pt-4 border-t border-bronze/40 text-sm">
+                <div className="flex justify-between text-bone/70">
                   <span>Subtotal</span>
                   <span>${subtotal.toFixed(2)}</span>
                 </div>
-                <div className="flex items-center justify-between text-sm text-bone/80">
+                <div className="flex justify-between text-bone/70">
                   <span>Shipping</span>
                   <span>${shipping.toFixed(2)}</span>
                 </div>
-                <div className="flex items-center justify-between font-serif text-lg text-cream mt-2">
+                <div className="flex justify-between text-cream font-medium pt-2 border-t border-bronze/40">
                   <span>Total</span>
                   <span>${total.toFixed(2)}</span>
                 </div>

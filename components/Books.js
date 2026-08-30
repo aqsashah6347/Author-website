@@ -251,7 +251,7 @@ export default function Books() {
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search books, authors, or genres..."
+              placeholder="Search books or genres..."
               className="w-full bg-black/20 border border-bronze/50 pl-12 pr-16 py-3.5 text-sm text-cream placeholder:text-taupe/60 outline-none focus:border-cream/70 transition-colors"
               aria-label="Search books"
             />

@@ -49,7 +49,7 @@ export default function BlogIndexPage() {
   return (
     <>
       <Navbar />
-      <main className="animate-contentFade pt-20">
+      <main className="animate-contentFade pt-16">
         <Articles />
         <Footer />
       </main>

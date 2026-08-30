@@ -38,7 +38,7 @@ export default function Articles() {
   return (
     <section
       id="articles"
-      className="relative w-full bg-obsidian-deep py-24 md:py-32 px-6 overflow-hidden"
+      className="relative w-full bg-obsidian-deep py-12 md:py-16 px-4 md:px-6 overflow-hidden"
     >
       {/* ambient glow, matches Books/Landing radial treatment */}
       <div
@@ -51,7 +51,7 @@ export default function Articles() {
 
       <div className="relative z-10 w-full max-w-[1200px] mx-auto">
         {/* section header — mirrors Books' header pattern */}
-        <div className="flex items-end justify-between flex-wrap gap-4 mb-14 md:mb-20">
+        <div className="flex items-end justify-between flex-wrap gap-4 mb-8 md:mb-10">
           <div>
             <span className="block text-xs tracking-[0.35em] uppercase text-taupe mb-4">
               ⚜ Blogs ⚜
@@ -66,7 +66,7 @@ export default function Articles() {
         </div>
 
         {/* ------- featured post + side list ------- */}
-        <div className="grid lg:grid-cols-[1.6fr_1fr] gap-12 lg:gap-16 items-start">
+        <div className="grid lg:grid-cols-[1.6fr_1fr] gap-8 lg:gap-10 items-start">
           {/* featured */}
           <Link href={`/blog/${featured.slug}`} className="group block">
             <PostCover post={featured} className="aspect-[16/10] w-full" />
@@ -120,7 +120,7 @@ export default function Articles() {
 
         {/* ------- remaining posts grid ------- */}
         {gridPosts.length > 0 && (
-          <div className="mt-16 pt-16 border-t border-bronze/40 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
+          <div className="mt-10 pt-10 border-t border-bronze/40 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-8">
             {gridPosts.map((post) => (
               <Link key={post.slug} href={`/blog/${post.slug}`} className="group block">
                 <PostCover post={post} className="aspect-[4/3] w-full" />

@@ -22,6 +22,17 @@ export default async function BlogPost({ params }) {
 
   return (
     <main className="min-h-screen bg-obsidian text-bone px-6 py-28 md:py-36">
+      {/* Back to the Journal — pinned to the top-left corner of the page */}
+      <Link
+        href="/blog"
+        className="fixed top-5 left-5 md:top-7 md:left-7 z-50 inline-flex items-center gap-2 text-xs tracking-[0.2em] uppercase text-bone hover:text-cream transition-colors duration-300 bg-obsidian/70 backdrop-blur-sm px-3.5 py-2 rounded-full ring-1 ring-bronze/50"
+      >
+        <span className="transition-transform duration-300 group-hover:-translate-x-1">
+          ←
+        </span>
+        Back to the Journal
+      </Link>
+
       <div className="w-full max-w-[720px] mx-auto">
         <div className="text-center">
           <span className="block text-[10px] tracking-[0.35em] uppercase text-taupe mb-5">
@@ -58,15 +69,6 @@ export default async function BlogPost({ params }) {
               {paragraph}
             </p>
           ))}
-        </div>
-
-        <div className="mt-16 text-center">
-          <Link
-            href="/articles"
-            className="text-xs tracking-[0.2em] uppercase text-bone hover:text-cream transition-colors duration-300 border-b border-bronze pb-1"
-          >
-            ← Back to the Journal
-          </Link>
         </div>
       </div>
     </main>
