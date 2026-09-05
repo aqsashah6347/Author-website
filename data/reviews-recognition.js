@@ -77,3 +77,42 @@ export const thesisResearch = {
   extract:
     "This thesis examines how fragmented narrative structure mirrors the protagonist's search for identity, arguing that the novel's shifting perspectives function as a deliberate act of literary reclamation.",
 };
+
+export const stats = [
+  { value: "4.9", label: "Average Rating", icon: "star" },
+  { value: "12.4K+", label: "Reader Reviews", icon: "book" },
+  { value: "9", label: "Languages Translated", icon: "globe" },
+];
+
+export const pressMentions = [
+  {
+    outlet: "The Daily Ledger",
+    blurb: "A voice that redefines what contemporary fiction can hold.",
+  },
+  {
+    outlet: "Ink & Circumstance",
+    blurb: "Every chapter reads like a held breath finally released.",
+  },
+  {
+    outlet: "The Reading Room Quarterly",
+    blurb: "Structurally daring, emotionally exact.",
+  },
+];
+
+export const spotlightQuote = {
+  quote:
+    "There are writers who describe a life, and there are writers who reconstruct one, sentence by aching sentence, until the reader forgets which memories are theirs and which belong to the page.",
+  author: "Ink & Circumstance",
+  role: "Featured Review",
+};
+
+export const praisePhrases = [
+  "unforgettable voice",
+  "quietly devastating",
+  "couldn't put it down",
+  "cinematic prose",
+  "bold & unflinching",
+  "lingers for days",
+  "one-sitting read",
+  "emotionally exact",
+];

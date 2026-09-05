@@ -152,3 +152,55 @@ export function SparkleIcon({ className = "w-4 h-4" }) {
     </svg>
   );
 }
+export function GlobeIcon({ className = "w-6 h-6" }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18" />
+      <path d="M12 3c2.8 2.5 4.3 5.6 4.3 9s-1.5 6.5-4.3 9c-2.8-2.5-4.3-5.6-4.3-9s1.5-6.5 4.3-9z" />
+    </svg>
+  );
+}
+
+export function NewspaperIcon({ className = "w-6 h-6" }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <path d="M4 5h13a2 2 0 0 1 2 2v11a1.5 1.5 0 0 1-1.5 1.5H6.5A2.5 2.5 0 0 1 4 17V5z" />
+      <path d="M4 17.5V7H2.5A.5.5 0 0 0 2 7.5V17a1.5 1.5 0 0 0 1.5 1.5" />
+      <path d="M8 9h7M8 12h7M8 15h4" />
+    </svg>
+  );
+}
+
+export function ArrowUpRightIcon({ className = "w-5 h-5" }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <path d="M7 17L17 7" />
+      <path d="M8 7h9v9" />
+    </svg>
+  );
+}

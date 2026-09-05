@@ -6,16 +6,20 @@ import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BookCard from "@/components/BookCard";
-import { books } from "@/data/books";
+import Editable from "@/components/Editable";
+import { fetchBooks } from "@/lib/apiClient";
 import { useCart } from "@/context/CartContext";
 
+// `key` is the camelCase field on the book object (what we render).
+// `dbField` is the actual SQLite column name (what we PATCH). They differ
+// only where the DB uses snake_case, e.g. releaseDate -> release_date.
 const META_FIELDS = [
-  { key: "editor", label: "Editor" },
-  { key: "releaseDate", label: "Release Date" },
-  { key: "format", label: "Format" },
-  { key: "features", label: "Features" },
-  { key: "genre", label: "Genre" },
-  { key: "isbn", label: "ISBN" },
+  { key: "editor", dbField: "editor", label: "Editor" },
+  { key: "releaseDate", dbField: "release_date", label: "Release Date" },
+  { key: "format", dbField: "format", label: "Format" },
+  { key: "features", dbField: "features", label: "Features" },
+  { key: "genre", dbField: "genre", label: "Genre" },
+  { key: "isbn", dbField: "isbn", label: "ISBN" },
 ];
 
 const RELATED_COUNT = 4;
@@ -25,14 +29,72 @@ export default function BookDetailPage() {
   const router = useRouter();
   const { addToCart } = useCart();
 
-  const book = books.find((b) => b.slug === slug);
+  const [allBooks, setAllBooks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
   const [quantity, setQuantity] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    fetchBooks()
+      .then((data) => {
+        if (!cancelled) setAllBooks(data);
+      })
+      .catch((err) => {
+        if (!cancelled) setLoadError(err.message);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     setQuantity(1);
     setJustAdded(false);
   }, [slug]);
+
+  const book = allBooks.find((b) => b.slug === slug);
+
+  // Applied as the onSaved callback for every <Editable> below, so a save
+  // shows up immediately without waiting on a refetch.
+  function updateBookField(camelKey, newValue) {
+    setAllBooks((prev) =>
+      prev.map((b) => (b.slug === slug ? { ...b, [camelKey]: newValue } : b))
+    );
+  }
+
+  if (loading) {
+    return (
+      <>
+        <Navbar />
+        <main className="pt-32 pb-24 px-6 min-h-[70vh] flex items-center justify-center">
+          <p className="text-[11px] tracking-[0.25em] uppercase text-taupe">
+            Loading…
+          </p>
+        </main>
+        <Footer />
+      </>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <>
+        <Navbar />
+        <main className="pt-32 pb-24 px-6 min-h-[70vh] flex items-center justify-center text-center">
+          <p className="text-sm text-crimson">
+            Couldn&rsquo;t load this book ({loadError}).
+          </p>
+        </main>
+        <Footer />
+      </>
+    );
+  }
 
   if (!book) {
     return (
@@ -63,7 +125,7 @@ export default function BookDetailPage() {
   const inStock = stock > 0;
   const lowStock = inStock && stock <= 5;
 
-  const relatedBooks = books
+  const relatedBooks = allBooks
     .filter((b) => b.slug !== book.slug)
     .slice(0, RELATED_COUNT);
 
@@ -138,19 +200,35 @@ export default function BookDetailPage() {
 
             {/* info */}
             <div>
-              <span className="text-[11px] tracking-[0.3em] uppercase text-taupe">
-                {book.genre}
-              </span>
-              <h1 className="mt-2 font-serif text-3xl md:text-4xl text-cream leading-tight">
-                {book.title}
-              </h1>
+              <Editable
+                as="span"
+                value={book.genre}
+                endpoint={`/api/books/${book.slug}`}
+                field="genre"
+                className="text-[11px] tracking-[0.3em] uppercase text-taupe"
+                onSaved={(v) => updateBookField("genre", v)}
+              />
+              <Editable
+                as="h1"
+                value={book.title}
+                endpoint={`/api/books/${book.slug}`}
+                field="title"
+                className="mt-2 font-serif text-3xl md:text-4xl text-cream leading-tight"
+                onSaved={(v) => updateBookField("title", v)}
+              />
               <p className="mt-2 text-xs tracking-[0.2em] uppercase text-taupe">
                 By {book.author}
               </p>
 
-              <p className="mt-6 text-sm md:text-[15px] leading-relaxed text-bone/80 max-w-[58ch]">
-                {book.description}
-              </p>
+              <Editable
+                as="p"
+                value={book.description}
+                endpoint={`/api/books/${book.slug}`}
+                field="description"
+                multiline
+                className="mt-6 text-sm md:text-[15px] leading-relaxed text-bone/80 max-w-[58ch]"
+                onSaved={(v) => updateBookField("description", v)}
+              />
 
               {/* price + stock */}
               <div className="mt-6 flex flex-wrap items-center gap-4 border-t border-bronze/40 pt-6">
@@ -228,9 +306,14 @@ export default function BookDetailPage() {
                     <span className="block text-[10px] tracking-[0.2em] uppercase text-taupe">
                       {field.label}
                     </span>
-                    <span className="block mt-1 text-sm text-bone">
-                      {book[field.key]}
-                    </span>
+                    <Editable
+                      as="span"
+                      value={book[field.key]}
+                      endpoint={`/api/books/${book.slug}`}
+                      field={field.dbField}
+                      className="block mt-1 text-sm text-bone"
+                      onSaved={(v) => updateBookField(field.key, v)}
+                    />
                   </div>
                 ))}
               </div>
@@ -242,10 +325,34 @@ export default function BookDetailPage() {
                 </span>
                 <div>
                   <p className="text-sm italic text-bone/90 leading-relaxed">
-                    &ldquo;{book.quote}&rdquo;
+                    &ldquo;
+                    <Editable
+                      as="span"
+                      value={book.quote}
+                      endpoint={`/api/books/${book.slug}`}
+                      field="quote"
+                      multiline
+                      className="text-sm italic text-bone/90 leading-relaxed"
+                      onSaved={(v) => updateBookField("quote", v)}
+                    />
+                    &rdquo;
                   </p>
                   <p className="mt-2 text-[11px] tracking-[0.15em] uppercase text-taupe">
-                    {book.reviewer} — {book.reviewerTitle}
+                    <Editable
+                      as="span"
+                      value={book.reviewer}
+                      endpoint={`/api/books/${book.slug}`}
+                      field="reviewer"
+                      onSaved={(v) => updateBookField("reviewer", v)}
+                    />
+                    {" — "}
+                    <Editable
+                      as="span"
+                      value={book.reviewerTitle}
+                      endpoint={`/api/books/${book.slug}`}
+                      field="reviewer_title"
+                      onSaved={(v) => updateBookField("reviewerTitle", v)}
+                    />
                   </p>
                 </div>
               </div>

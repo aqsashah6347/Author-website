@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { books } from "@/data/books";
+import { useEffect, useMemo, useState } from "react";
+import { fetchBooks } from "@/lib/apiClient";
 import BookCard from "@/components/BookCard";
 
 const SORT_OPTIONS = [
@@ -40,15 +40,35 @@ function sortBooks(list, sort) {
 }
 
 export default function Books() {
+  const [books, setBooks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
   const [search, setSearch] = useState("");
   const [selectedGenres, setSelectedGenres] = useState([]);
   const [selectedPriceRange, setSelectedPriceRange] = useState(0);
   const [sort, setSort] = useState("featured");
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
+  useEffect(() => {
+    let cancelled = false;
+    fetchBooks()
+      .then((data) => {
+        if (!cancelled) setBooks(data);
+      })
+      .catch((err) => {
+        if (!cancelled) setLoadError(err.message);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const genres = useMemo(() => {
     return [...new Set(books.map((book) => book.genre).filter(Boolean))];
-  }, []);
+  }, [books]);
 
   const displayedBooks = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -82,7 +102,7 @@ export default function Books() {
     });
 
     return sortBooks(filtered, sort);
-  }, [search, selectedGenres, selectedPriceRange, sort]);
+  }, [books, search, selectedGenres, selectedPriceRange, sort]);
 
   const toggleGenre = (genre) => {
     setSelectedGenres((current) =>
@@ -220,6 +240,26 @@ export default function Books() {
       </div>
     </div>
   );
+
+  if (loading) {
+    return (
+      <main className="relative min-h-[60vh] w-full bg-obsidian flex items-center justify-center">
+        <p className="text-[11px] tracking-[0.25em] uppercase text-taupe">
+          Loading books…
+        </p>
+      </main>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <main className="relative min-h-[60vh] w-full bg-obsidian flex items-center justify-center px-6 text-center">
+        <p className="text-sm text-crimson">
+          Couldn&rsquo;t load the shop right now ({loadError}).
+        </p>
+      </main>
+    );
+  }
 
   return (
     <main className="relative min-h-screen w-full bg-obsidian overflow-hidden">
@@ -391,7 +431,7 @@ export default function Books() {
                 </p>
 
                 <p className="mt-3 text-sm text-bone/60">
-                  We couldn't find anything matching your selection.
+                  We couldn&rsquo;t find anything matching your selection.
                 </p>
 
                 <button

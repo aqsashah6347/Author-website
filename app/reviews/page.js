@@ -49,7 +49,7 @@ export default function ReviewsPage() {
   return (
     <>
       <Navbar />
-      <main className="animate-contentFade">
+      <main className="animate-contentFade pt-20">
         <Reviews />
         <Footer />
       </main>
