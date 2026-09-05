@@ -1,20 +1,76 @@
 "use client";
 
-import { useState } from "react";
-import { books } from "@/data/books";
+import { useEffect, useState } from "react";
+import { fetchBooks } from "@/lib/apiClient";
 import { useCart } from "@/context/CartContext";
+import Editable from "@/components/Editable";
 
 const META_FIELDS = [
-  { key: "releaseDate", label: "Release Date" },
-  { key: "format", label: "Format" },
-  { key: "genre", label: "Genre" },
-  { key: "isbn", label: "ISBN" },
+  { key: "releaseDate", dbField: "release_date", label: "Release Date" },
+  { key: "format", dbField: "format", label: "Format" },
+  { key: "genre", dbField: "genre", label: "Genre" },
+  { key: "isbn", dbField: "isbn", label: "ISBN" },
 ];
 
 export default function FeaturedBooks() {
+  const [books, setBooks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const book = books[selectedIndex];
   const { addToCart } = useCart();
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchBooks()
+      .then((data) => {
+        if (!cancelled) setBooks(data);
+      })
+      .catch((err) => {
+        if (!cancelled) setLoadError(err.message);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const book = books[selectedIndex];
+
+  function updateBookField(camelKey, newValue) {
+    setBooks((prev) =>
+      prev.map((b, i) => (i === selectedIndex ? { ...b, [camelKey]: newValue } : b))
+    );
+  }
+
+  if (loading) {
+    return (
+      <section
+        id="books"
+        className="relative w-full bg-obsidian py-14 md:py-20 px-3 sm:px-4 md:px-6 flex items-center justify-center min-h-[300px]"
+      >
+        <p className="text-[11px] tracking-[0.25em] uppercase text-taupe">
+          Loading books…
+        </p>
+      </section>
+    );
+  }
+
+  if (loadError || !book) {
+    return (
+      <section
+        id="books"
+        className="relative w-full bg-obsidian py-14 md:py-20 px-3 sm:px-4 md:px-6 flex items-center justify-center min-h-[300px] text-center"
+      >
+        <p className="text-sm text-crimson">
+          {loadError
+            ? `Couldn\u2019t load books (${loadError}).`
+            : "No books yet."}
+        </p>
+      </section>
+    );
+  }
 
   return (
     <section
@@ -80,21 +136,37 @@ export default function FeaturedBooks() {
 
             {/* Book information */}
             <div>
-              <span className="text-[11px] tracking-[0.3em] uppercase text-taupe">
-                {book.genre}
-              </span>
+              <Editable
+                as="span"
+                value={book.genre}
+                endpoint={`/api/books/${book.slug}`}
+                field="genre"
+                className="text-[11px] tracking-[0.3em] uppercase text-taupe"
+                onSaved={(v) => updateBookField("genre", v)}
+              />
 
-              <h3 className="mt-2 font-serif text-2xl md:text-4xl text-cream leading-tight">
-                {book.title}
-              </h3>
+              <Editable
+                as="h3"
+                value={book.title}
+                endpoint={`/api/books/${book.slug}`}
+                field="title"
+                className="mt-2 font-serif text-2xl md:text-4xl text-cream leading-tight"
+                onSaved={(v) => updateBookField("title", v)}
+              />
 
               <p className="mt-1.5 text-xs tracking-[0.2em] uppercase text-taupe">
                 By {book.author}
               </p>
 
-              <p className="mt-4 text-sm md:text-[15px] leading-relaxed text-bone/80 max-w-[52ch]">
-                {book.description}
-              </p>
+              <Editable
+                as="p"
+                value={book.description}
+                endpoint={`/api/books/${book.slug}`}
+                field="description"
+                multiline
+                className="mt-4 text-sm md:text-[15px] leading-relaxed text-bone/80 max-w-[52ch]"
+                onSaved={(v) => updateBookField("description", v)}
+              />
 
               {/* Metadata */}
               <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-4 border-t border-bronze/40 pt-4">
@@ -104,9 +176,14 @@ export default function FeaturedBooks() {
                       {field.label}
                     </span>
 
-                    <span className="block mt-1 text-sm text-bone">
-                      {book[field.key]}
-                    </span>
+                    <Editable
+                      as="span"
+                      value={book[field.key]}
+                      endpoint={`/api/books/${book.slug}`}
+                      field={field.dbField}
+                      className="block mt-1 text-sm text-bone"
+                      onSaved={(v) => updateBookField(field.key, v)}
+                    />
                   </div>
                 ))}
               </div>
@@ -135,11 +212,35 @@ export default function FeaturedBooks() {
 
                 <div>
                   <p className="text-sm italic text-bone/90 leading-relaxed">
-                    &ldquo;{book.quote}&rdquo;
+                    &ldquo;
+                    <Editable
+                      as="span"
+                      value={book.quote}
+                      endpoint={`/api/books/${book.slug}`}
+                      field="quote"
+                      multiline
+                      className="text-sm italic text-bone/90 leading-relaxed"
+                      onSaved={(v) => updateBookField("quote", v)}
+                    />
+                    &rdquo;
                   </p>
 
                   <p className="mt-2 text-[11px] tracking-[0.15em] uppercase text-taupe">
-                    {book.reviewer} — {book.reviewerTitle}
+                    <Editable
+                      as="span"
+                      value={book.reviewer}
+                      endpoint={`/api/books/${book.slug}`}
+                      field="reviewer"
+                      onSaved={(v) => updateBookField("reviewer", v)}
+                    />
+                    {" — "}
+                    <Editable
+                      as="span"
+                      value={book.reviewerTitle}
+                      endpoint={`/api/books/${book.slug}`}
+                      field="reviewer_title"
+                      onSaved={(v) => updateBookField("reviewerTitle", v)}
+                    />
                   </p>
                 </div>
               </div>

@@ -17,14 +17,14 @@ import {
   ArrowUpRightIcon,
 } from "@/components/ReviewsRecognitionIcons";
 import {
-  readerReviews,
-  awards,
-  thesisResearch,
-  stats,
-  pressMentions,
-  spotlightQuote,
-  praisePhrases,
-} from "@/data/reviews-recognition";
+  fetchReaderReviews,
+  fetchAwards,
+  fetchThesisResearch,
+  fetchStats,
+  fetchPressMentions,
+  fetchSpotlightQuote,
+  fetchPraisePhrases,
+} from "@/lib/apiClient";
 
 /* ---------------- Scroll-reveal hook ---------------- */
 function useReveal(threshold = 0.2) {
@@ -429,9 +429,62 @@ function AddReviewModal({ onClose, onSubmitted }) {
 export default function Reviews() {
   const [showAddReview, setShowAddReview] = useState(false);
   const [submittedReviews, setSubmittedReviews] = useState([]);
-  const featuredAward = awards.find((a) => a.featured) || awards[0];
-  const otherAwards = awards.filter((a) => a !== featuredAward);
+
+  const [readerReviews, setReaderReviews] = useState([]);
+  const [awards, setAwards] = useState([]);
+  const [thesisResearch, setThesisResearch] = useState(null);
+  const [stats, setStats] = useState([]);
+  const [pressMentions, setPressMentions] = useState([]);
+  const [spotlightQuote, setSpotlightQuote] = useState(null);
+  const [praisePhrases, setPraisePhrases] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
+
   const pennantRotations = [-4, 3, -3, 4];
+
+  useEffect(() => {
+    let cancelled = false;
+
+    Promise.all([
+      fetchReaderReviews(),
+      fetchAwards(),
+      fetchThesisResearch(),
+      fetchStats(),
+      fetchPressMentions(),
+      fetchSpotlightQuote(),
+      fetchPraisePhrases(),
+    ])
+      .then(
+        ([
+          reviewRows,
+          awardRows,
+          thesis,
+          statRows,
+          pressRows,
+          spotlight,
+          phrases,
+        ]) => {
+          if (cancelled) return;
+          setReaderReviews(reviewRows);
+          setAwards(awardRows);
+          setThesisResearch(thesis);
+          setStats(statRows);
+          setPressMentions(pressRows);
+          setSpotlightQuote(spotlight);
+          setPraisePhrases(phrases);
+        }
+      )
+      .catch((err) => {
+        if (!cancelled) setLoadError(err.message);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -447,6 +500,19 @@ export default function Reviews() {
       cancelled = true;
     };
   }, []);
+
+  if (loading || loadError || !thesisResearch || !spotlightQuote) {
+    return (
+      <section className="relative w-full bg-obsidian py-24 flex items-center justify-center min-h-[400px] text-center px-6">
+        <p className={loadError ? "text-sm text-crimson" : "text-[11px] tracking-[0.25em] uppercase text-taupe"}>
+          {loadError ? `Couldn\u2019t load this page (${loadError}).` : "Loading…"}
+        </p>
+      </section>
+    );
+  }
+
+  const featuredAward = awards.find((a) => a.featured) || awards[0];
+  const otherAwards = awards.filter((a) => a !== featuredAward);
 
   return (
     <section className="relative w-full bg-obsidian py-14 md:py-20 px-3 sm:px-4 md:px-6 overflow-hidden">

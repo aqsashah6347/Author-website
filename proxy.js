@@ -5,7 +5,7 @@ import { verifySessionToken, SESSION_COOKIE_NAME } from "@/lib/auth";
 // the visitor-facing "submit a review" form.
 const PUBLIC_WRITE_PATHS = new Set(["/api/auth/login", "/api/reviews"]);
 
-export async function middleware(request) {
+export async function proxy(request) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
   const isAuthed = token ? await verifySessionToken(token) : false;

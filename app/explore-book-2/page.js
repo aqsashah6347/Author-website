@@ -6,13 +6,29 @@ import Footer from "@/components/Footer";
 import NavbarSkeleton from "@/components/skeletons/NavbarSkeleton";
 import ReviewsSkeleton from "@/components/skeletons/ReviewsSkeleton";
 import FooterSkeleton from "@/components/skeletons/FooterSkeleton";
-import { books } from "@/data/books";
+import { fetchBooks } from "@/lib/apiClient";
 
 const MIN_SKELETON_MS = 500;
 
 export default function ExploreBookTwoPage() {
   const [ready, setReady] = useState(false);
+  const [books, setBooks] = useState([]);
   const book = books[1];
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchBooks()
+      .then((data) => {
+        if (!cancelled) setBooks(data);
+      })
+      .catch(() => {
+        // Non-critical for this placeholder page; falls back to the
+        // "From the Library" / "This Book" defaults below.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
